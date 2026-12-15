@@ -182,6 +182,49 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (req.method === 'POST' && pathname === '/api/elevenlabs/signed-url') {
+    const chunks: Buffer[] = [];
+    for await (const chunk of req) chunks.push(Buffer.from(chunk));
+    const apiKey = getEnv('ELEVENLABS_API_KEY');
+    if (!apiKey) {
+      sendJson(res, 500, { error: 'ELEVENLABS_API_KEY is not configured.' });
+      return;
+    }
+    let body: { agentId?: string; language?: string } = {};
+    try {
+      body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}') as { agentId?: string; language?: string };
+    } catch {
+      body = {};
+    }
+    const language = (body.language || 'en').trim().toLowerCase();
+    const agents = getDefaultAgentIds();
+    const agentId = body.agentId?.trim() || agents[language] || agents.en || '';
+    if (!agentId) {
+      sendJson(res, 400, { error: `No ElevenLabs agent configured for language "${language}".` });
+      return;
+    }
+    try {
+      const signedRes = await fetch(
+        `https://api.elevenlabs.io/v1/convai/conversation/get-signed-url?agent_id=${encodeURIComponent(agentId)}`,
+        { headers: { 'xi-api-key': apiKey } },
+      );
+      if (!signedRes.ok) {
+        const errText = await signedRes.text();
+        sendJson(res, signedRes.status, { error: `ElevenLabs signed-url failed (${signedRes.status}): ${errText}` });
+        return;
+      }
+      const data = (await signedRes.json()) as { signed_url?: string };
+      if (!data.signed_url) {
+        sendJson(res, 502, { error: 'Missing signed_url in ElevenLabs response.' });
+        return;
+      }
+      sendJson(res, 200, { signedUrl: data.signed_url, language });
+    } catch (err) {
+      sendJson(res, 500, { error: err instanceof Error ? err.message : 'Failed to fetch signed URL' });
+    }
+    return;
+  }
+
   if (req.method === 'GET' && pathname === '/api/landing-avatars') {
     const variant = reqUrl.searchParams.get('variant');
     sendJson(res, 200, getLandingAvatars(variant));

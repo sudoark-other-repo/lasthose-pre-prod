@@ -16,9 +16,8 @@ import { useLandingCopy } from './landingVariant';
 // would point at the viewing device and trip mixed-content rules). Set
 // VITE_AVATAR_STREAM_URL only for cross-origin stream deployments.
 const STREAM_HTTP = (import.meta.env.VITE_AVATAR_STREAM_URL || '').replace(/\/$/, '');
-const STREAM_WS = STREAM_HTTP
-  ? STREAM_HTTP.replace(/^http/i, 'ws')
-  : `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}`;
+
+type LoadedAvatarPreset = AvatarPreset & { mavatarUrl?: string };
 
 interface MorphState {
   from: number;
@@ -31,7 +30,7 @@ interface HeroAvatarDemoProps {
 }
 
 export function HeroAvatarDemo({ onOpenSample }: HeroAvatarDemoProps) {
-  const [presets, setPresets] = useState<AvatarPreset[]>([]);
+  const [presets, setPresets] = useState<LoadedAvatarPreset[]>([]);
   const [activeId, setActiveId] = useState<string>('');
   const [callState, setCallState] = useState<'idle' | 'calling' | 'live'>('idle');
   const [avatarReady, setAvatarReady] = useState(false);
@@ -188,19 +187,21 @@ export function HeroAvatarDemo({ onOpenSample }: HeroAvatarDemoProps) {
     let mounted = true;
     fetch(`${STREAM_HTTP}/api/landing-avatars?variant=${encodeURIComponent(copy.id)}`)
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { avatars?: Array<{ id: string; name?: string; relation?: string; greetingLine?: string; ready?: boolean; sourcePath?: string }> } | null) => {
+      .then((data: { avatars?: Array<{ id: string; name?: string; relation?: string; greetingLine?: string; ready?: boolean; sourcePath?: string; mavatarPath?: string }> } | null) => {
         if (!mounted || !data?.avatars?.length) return;
-        const mapped: AvatarPreset[] = data.avatars
+        const mapped: LoadedAvatarPreset[] = data.avatars
           .filter((item) => item.ready !== false && item.id)
           .slice(0, 3)
           .map((item) => {
-            const sourcePath = item.sourcePath || `/api/avatars/${encodeURIComponent(item.id)}/source.png`;
+            const sourcePath = item.sourcePath || `/avatars/${encodeURIComponent(item.id)}/source.png`;
+            const mavatarPath = item.mavatarPath || `/avatars/${encodeURIComponent(item.id)}/avatar.mavatar`;
             const displayName = item.name?.trim() || item.id;
             return {
               id: item.id,
               name: displayName,
               relation: item.relation?.trim() || 'Live avatar',
-              image: `${STREAM_HTTP}${sourcePath}`,
+              image: sourcePath.startsWith('http') ? sourcePath : `${STREAM_HTTP}${sourcePath}`,
+              mavatarUrl: mavatarPath.startsWith('http') ? mavatarPath : `${STREAM_HTTP}${mavatarPath}`,
               alt: `${displayName} animated avatar portrait`,
               greetingLine: item.greetingLine?.trim() || `“Hi, I’m ${displayName}. Let’s talk.”`,
             };
@@ -252,9 +253,13 @@ export function HeroAvatarDemo({ onOpenSample }: HeroAvatarDemoProps) {
     setSubtitle(null);
     endCall();
 
+    const activeMavatarUrl =
+      activeAvatar?.mavatarUrl ||
+      `${STREAM_HTTP}/avatars/${encodeURIComponent(activeAvatarId)}/avatar.mavatar`;
+
     createAvatarStream({
       canvas,
-      src: `${STREAM_HTTP}/api/avatars/${encodeURIComponent(activeAvatarId)}/avatar.mavatar`,
+      src: activeMavatarUrl,
       fps: 30,
       sampleRate: 16000,
       autoIdle: true,
@@ -319,8 +324,19 @@ export function HeroAvatarDemo({ onOpenSample }: HeroAvatarDemoProps) {
     if (callTokenRef.current !== token) return; // cancelled while ringing
 
     try {
+      const signedRes = await fetch(`${STREAM_HTTP}/api/elevenlabs/signed-url`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ avatarId: activeAvatarId, language: 'en' }),
+      });
+      const signedData = (await signedRes.json()) as { signedUrl?: string; error?: string };
+      if (!signedRes.ok || !signedData.signedUrl) {
+        throw new Error(signedData.error || 'Failed to get ElevenLabs signed URL');
+      }
+      if (callTokenRef.current !== token) return;
+
       const session = await engineRef.current.connectWebSocket({
-        wsUrl: `${STREAM_WS}/ws/stream?avatarId=${encodeURIComponent(activeAvatarId)}&language=en`,
+        wsUrl: signedData.signedUrl,
         mic: true,
         onStatusChange: (next) => {
           if (callTokenRef.current !== token) return;

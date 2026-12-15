@@ -1,0 +1,11 @@
+{
+  "installCommand": "yarn install",
+  "buildCommand": "yarn --cwd frontend build",
+  "outputDirectory": "frontend/dist",
+  "rewrites": [
+    {
+      "source": "/((?!api/|avatars/|images/|assets/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
