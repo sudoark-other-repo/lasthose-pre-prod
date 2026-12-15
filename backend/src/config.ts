@@ -151,24 +151,27 @@ function resolveLandingSpecs(specs: LandingAvatarSpec[], available: AvatarSummar
   const byId = new Map(available.map((a) => [a.id, a]));
   const seen = new Set<string>();
   const out: LandingAvatarItem[] = [];
+  const staticBase = (process.env.AVATARS_BASE_URL || (process.env.VERCEL ? '/avatars' : '')).replace(/\/$/, '');
+
   for (const spec of specs) {
     const rawId = typeof spec === 'string' ? spec : spec?.id;
     const id = typeof rawId === 'string' ? rawId.trim() : '';
     if (!id || seen.has(id)) continue;
     const match = byId.get(id);
-    if (!match) continue;
+    if (!match && !staticBase) continue;
     seen.add(id);
     const meta: { name?: string; relation?: string; greetingLine?: string } =
       typeof spec === 'object' && spec !== null ? spec : {};
+    const displayName = meta.name?.trim() || match?.name || id;
     out.push({
       id,
-      name: meta.name?.trim() || match.name,
+      name: displayName,
       relation: meta.relation?.trim() || 'Live avatar',
-      greetingLine: meta.greetingLine?.trim() || `“Hi, I’m ${meta.name?.trim() || match.name}. Let’s talk.”`,
-      ready: match.ready,
-      sourcePath: `/api/avatars/${encodeURIComponent(id)}/source.png`,
-      mavatarPath: match.mavatarPath,
-      wsPath: match.wsPath,
+      greetingLine: meta.greetingLine?.trim() || `“Hi, I’m ${displayName}. Let’s talk.”`,
+      ready: match ? match.ready : true,
+      sourcePath: staticBase ? `${staticBase}/${encodeURIComponent(id)}/source.png` : `/api/avatars/${encodeURIComponent(id)}/source.png`,
+      mavatarPath: staticBase ? `${staticBase}/${encodeURIComponent(id)}/avatar.mavatar` : match!.mavatarPath,
+      wsPath: match?.wsPath || `/ws/stream?avatarId=${encodeURIComponent(id)}&language=en`,
     });
   }
   return out;

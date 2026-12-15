@@ -1,11 +1,20 @@
 {
-  "installCommand": "yarn install",
-  "buildCommand": "yarn --cwd frontend build",
-  "outputDirectory": "frontend/dist",
-  "rewrites": [
-    {
-      "source": "/((?!api/|avatars/|images/|assets/).*)",
-      "destination": "/index.html"
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "backend": {
+      "root": "backend",
+      "runtime": "node",
+      "entrypoint": "src/server.ts"
+    },
+    "frontend": {
+      "root": "frontend",
+      "framework": "vite",
+      "buildCommand": "yarn build",
+      "outputDirectory": "dist"
     }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "backend" } },
+    { "source": "/(.*)", "destination": { "service": "frontend" } }
   ]
 }

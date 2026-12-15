@@ -474,6 +474,10 @@ async function handleStreamConnection(clientWs: WebSocket, reqUrl: URL) {
   });
 }
 
-server.listen(PORT, () => {
-  console.log(`Avatar Stream Server listening on http://localhost:${PORT} (WS: ws://localhost:${PORT}/ws/stream)`);
-});
+if (!process.env.VERCEL) {
+  server.listen(PORT, () => {
+    console.log(`Avatar Stream Server listening on http://localhost:${PORT} (WS: ws://localhost:${PORT}/ws/stream)`);
+  });
+}
+
+export default server;
