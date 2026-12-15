@@ -1,0 +1,42 @@
+{
+  "loved": [
+    {
+      "id": "cloud-226542",
+      "name": "Cloud",
+      "relation": "Frontal pose",
+      "greetingLine": "“I’m right here. Tell me about your day.”"
+    },
+    {
+      "id": "new-2-126936",
+      "name": "Cloud (Seated)",
+      "relation": "Seated sideways pose",
+      "greetingLine": "“Good to see your face again. Pull up a chair.”"
+    },
+    {
+      "id": "new-3-618092",
+      "name": "Meera",
+      "relation": "Different avatar",
+      "greetingLine": "“Take a breath. I’m listening whenever you’re ready.”"
+    }
+  ],
+  "divine": [
+    {
+      "id": "god-krishna",
+      "name": "Shri Krishna",
+      "relation": "Eternal Guide",
+      "greetingLine": "“Be calm and speak freely. I am listening.”"
+    },
+    {
+      "id": "ideal-bhagat-singh",
+      "name": "Shaheed Bhagat Singh",
+      "relation": "Revolutionary Ideal",
+      "greetingLine": "“Courage begins with an honest conversation. What’s on your mind?”"
+    },
+    {
+      "id": "ideal-rani-lakshmibai",
+      "name": "Rani Lakshmibai",
+      "relation": "Warrior Queen Ideal",
+      "greetingLine": "“Stand tall and speak with conviction. I am right here.”"
+    }
+  ]
+}

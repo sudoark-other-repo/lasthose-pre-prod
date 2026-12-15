@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  --bg-canvas: #0f1c1e;
+  --bg-elevated: #152629;
+  --bg-band: #182e32;
+  --bg-nav-blur: rgba(15, 28, 30, 0.86);
+  --bg-glass: rgba(21, 38, 41, 0.78);
+  --ink-primary: #f3f5f4;
+  --ink-muted: #a9c3bb;
+  --ink-dim: #79948d;
+  --btn-primary-bg: #f3f5f4;
+  --btn-primary-fg: #0f1c1e;
+  --btn-primary-hover: #ffffff;
+  --accent-gold: #b98b3d;
+  --accent-gold-hover: #c99a49;
+  --accent-call: #22c55e;
+  --accent-call-hover: #16a34a;
+  --line-subtle: rgba(169, 195, 187, 0.16);
+  --line-strong: rgba(169, 195, 187, 0.30);
+  --stage-glow: 0 32px 72px -12px rgba(4, 12, 14, 0.72), 0 0 80px -16px rgba(169, 195, 187, 0.14);
+}
+
+[data-theme="light"] {
+  --bg-canvas: #f3f5f4;
+  --bg-elevated: #ffffff;
+  --bg-band: #e5ecea;
+  --bg-nav-blur: rgba(243, 245, 244, 0.88);
+  --bg-glass: rgba(255, 255, 255, 0.82);
+  --ink-primary: #1d3a3f;
+  --ink-muted: #4b5d60;
+  --ink-dim: #67797c;
+  --btn-primary-bg: #1d3a3f;
+  --btn-primary-fg: #ffffff;
+  --btn-primary-hover: #142c30;
+  --accent-gold: #b98b3d;
+  --accent-gold-hover: #a67a32;
+  --accent-call: #16a34a;
+  --accent-call-hover: #15803d;
+  --line-subtle: rgba(29, 58, 63, 0.14);
+  --line-strong: rgba(29, 58, 63, 0.28);
+  --stage-glow: 0 28px 64px -12px rgba(29, 58, 63, 0.22), 0 0 60px -18px rgba(29, 58, 63, 0.10);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  overflow-x: hidden;
+  line-height: 1.65;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+h1,
+h2,
+h3,
+.font-serif-display {
+  font-family: "Fraunces", Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+}
+
+::selection {
+  background-color: rgba(185, 139, 61, 0.32);
+  color: var(--ink-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 3px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 9999px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Squircle geometry matching the LemonSlice hero avatar frame.
+   72px matches the SquircleCanvas expanded-state corner radius (DOM fallback
+   media sits underneath the shader silhouette). */
+.squircle-stage {
+  border-radius: 72px;
+}
+
+.squircle-thumb {
+  border-radius: 24px;
+}
+
+@media (max-width: 640px) {
+  .squircle-stage {
+    border-radius: 56px;
+  }
+  .squircle-thumb {
+    border-radius: 18px;
+  }
+}
+
+.stage-ambient-glow {
+  box-shadow: var(--stage-glow);
+}
+
