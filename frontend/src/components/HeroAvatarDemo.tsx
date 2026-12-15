@@ -175,7 +175,7 @@ export function HeroAvatarDemo({ onOpenSample }: HeroAvatarDemoProps) {
   const posterUrls = useMemo(
     () =>
       presets.map((p) =>
-        p.image.startsWith('http') || p.image.startsWith('/api/')
+        p.image.startsWith('http') || p.image.startsWith('/')
           ? p.image
           : `${STREAM_HTTP}/api/avatars/${encodeURIComponent(p.id)}/source.png`,
       ),
@@ -464,7 +464,7 @@ export function HeroAvatarDemo({ onOpenSample }: HeroAvatarDemoProps) {
               />
               {activeAvatar && (
                 <img
-                  src={`${STREAM_HTTP}/api/avatars/${encodeURIComponent(activeAvatar.id)}/source.png`}
+                  src={activeAvatar.image}
                   alt={activeAvatar.alt}
                   aria-hidden={showLive}
                   className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-300 ${!glActive && !showLive ? 'opacity-100' : 'opacity-0'
@@ -672,7 +672,7 @@ export function HeroAvatarDemo({ onOpenSample }: HeroAvatarDemoProps) {
                 }`}
             >
               <img
-                src={`${STREAM_HTTP}/api/avatars/${encodeURIComponent(topLeftAvatar.id)}/source.png`}
+                src={topLeftAvatar.image}
                 alt={topLeftAvatar.alt}
                 className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 ${thumbsGl ? 'opacity-0' : ''
                   }`}
@@ -712,7 +712,7 @@ export function HeroAvatarDemo({ onOpenSample }: HeroAvatarDemoProps) {
                 }`}
             >
               <img
-                src={`${STREAM_HTTP}/api/avatars/${encodeURIComponent(bottomRightAvatar.id)}/source.png`}
+                src={bottomRightAvatar.image}
                 alt={bottomRightAvatar.alt}
                 className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 ${thumbsGl ? 'opacity-0' : ''
                   }`}
