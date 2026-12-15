@@ -13,7 +13,7 @@ import { BUNDLE_ROOT, getDefaultAgentIds, getEnv, getLandingAvatars, listAvatars
 const execFileAsync = promisify(execFile);
 const sdkCache = new Map<string, { mtimeMs: number; bytes: Buffer }>();
 
-const PORT = Number(getEnv('STREAM_SERVER_PORT') || 3001);
+const PORT = Number(getEnv('PORT') || getEnv('STREAM_SERVER_PORT') || 3001);
 const CORS_ORIGIN = getEnv('CORS_ORIGIN') || '*';
 
 const mavatarCache = new Map<string, { mtimeMs: number; bytes: Uint8Array }>();

@@ -2,6 +2,10 @@
   "name": "lasthope-app",
   "version": "0.1.0",
   "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
   "scripts": {
     "dev": "node dev.mjs",
     "dev:backend": "yarn --cwd backend dev",

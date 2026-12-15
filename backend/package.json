@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "mesh-avatar": "*",
+    "mesh-avatar": "file:../vendor/mesh-avatar.tgz",
     "ws": "^8.18.0"
   },
   "devDependencies": {

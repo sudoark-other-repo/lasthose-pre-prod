@@ -11,8 +11,8 @@
   "dependencies": {
     "framer-motion": "^12.0.0",
     "lucide-react": "^0.475.0",
-    "mesh-avatar": "*",
-    "mesh-avatar-stream-engine": "*",
+    "mesh-avatar": "file:../vendor/mesh-avatar.tgz",
+    "mesh-avatar-stream-engine": "file:../vendor/mesh-avatar-stream-engine.tgz",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
